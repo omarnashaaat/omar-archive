@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMAR Archive | الأرشيف الإلكتروني المتكامل</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (Cairo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Cairo', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .view-section {
+            display: none;
+        }
+        .view-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-900 overflow-x-hidden">
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="main-app" class="min-h-screen flex">
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="w-72 bg-slate-900 text-slate-400 p-6 flex flex-col transition-all duration-300 relative z-50">
+            <div class="flex items-center gap-3 mb-12 px-2">
+                <i data-lucide="shield-check" class="text-brand-500 w-8 h-8"></i>
+                <span class="font-black text-xl text-white tracking-tight">OMAR Archive</span>
+            </div>
+
+            <nav class="flex-1">
+                <ul class="space-y-2">
+                    <li>
+                        <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn active w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all">
+                            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                            <span class="font-bold text-sm">لوحة التحكم</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="switchView('employees')" id="nav-employees" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                            <span class="font-bold text-sm">الموظفون</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="switchView('matrix')" id="nav-matrix" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all">
+                            <i data-lucide="table" class="w-5 h-5"></i>
+                            <span class="font-bold text-sm">مصفوفة الأرشيف</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="switchView('reports')" id="nav-reports" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all">
+                            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                            <span class="font-bold text-sm">التقارير والإحصائيات</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="mt-auto border-t border-slate-800 pt-6">
+                <p class="text-[10px] font-bold text-slate-500 text-center uppercase tracking-widest">نظام الأرشفة الموحد</p>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA -->
+        <main class="flex-1 flex flex-col min-w-0 bg-slate-50">
+            <!-- TOP BAR -->
+            <header class="h-16 border-b border-slate-200 flex items-center justify-between px-8 bg-white sticky top-0 z-40">
+                <h2 id="current-view-title" class="font-black text-lg text-slate-800">لوحة التحكم</h2>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <p class="text-sm font-black text-slate-800" id="user-display-name">عمر نشأت</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-slate-500">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DASHBOARD SECTION -->
+            <div id="dashboard-section" class="app-section p-8 space-y-8 animate-fade-in">
+                <!-- STATS -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-500 text-sm font-bold mb-1">إجمالي الموظفين</p>
+                            <p id="stat-total-employees" class="text-4xl font-black text-slate-800">0</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-brand-50 text-brand-600">
+                            <i data-lucide="users" class="w-8 h-8"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-500 text-sm font-bold mb-1">المستندات المؤرشفة</p>
+                            <p id="stat-total-docs" class="text-4xl font-black text-slate-800">0</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50 text-emerald-600">
+                            <i data-lucide="file-text" class="w-8 h-8"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-500 text-sm font-bold mb-1">ملفات غير مكتملة</p>
+                            <p id="stat-incomplete-files" class="text-4xl font-black text-slate-800">0</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50 text-amber-600">
+                            <i data-lucide="triangle-alert" class="w-8 h-8"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-500 text-sm font-bold mb-1">الأقسام</p>
+                            <p id="stat-departments-count" class="text-4xl font-black text-slate-800">0</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-purple-50 text-purple-600">
+                            <i data-lucide="briefcase" class="w-8 h-8"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- ADD QUICK ACCESS -->
+                    <div class="lg:col-span-1">
+                        <div class="bg-brand-600 rounded-[40px] p-8 text-white relative overflow-hidden h-full shadow-2xl shadow-brand-500/20">
+                            <div class="relative z-10">
+                                <i data-lucide="zap" class="w-12 h-12 mb-6"></i>
+                                <h3 class="text-3xl font-black mb-4">إضافة سريعة</h3>
+                                <p class="text-brand-100 font-medium leading-relaxed opacity-80 mb-8">
+                                    قم بإضافة مسوغات التعيين للموظفين الجدد لتكتمل ملفاتهم في OMAR Archive.
+                                </p>
+                                <button onclick="openAddEmployeeModal()" class="w-full bg-white text-brand-600 rounded-2xl py-4 font-black shadow-xl hover:scale-[1.02] transition-all flex items-center justify-center gap-2">
+                                    <i data-lucide="plus" class="w-5 h-5"></i>
+                                    <span>إضافة موظف جديد</span>
+                                </button>
+                            </div>
+                            <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-brand-500/30 rounded-full blur-3xl"></div>
+                        </div>
+                    </div>
+
+                    <!-- RECENT ACTION LIST -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white rounded-[40px] p-8 shadow-sm border border-slate-100 h-full">
+                            <div class="flex items-center justify-between mb-8">
+                                <h3 class="text-xl font-black text-slate-800">أحدث الملفات المرفوعة</h3>
+                                <button onclick="switchView('employees')" class="text-brand-500 text-sm font-bold flex items-center gap-1">
+                                    <span>عرض الكل</span>
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <div id="recent-docs-list" class="space-y-4">
+                                <!-- Dynamic List -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EMPLOYEES SECTION -->
+            <div id="employees-section" class="app-section p-8 space-y-6 animate-fade-in hidden">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 flex-1 min-w-[300px]">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <input type="text" id="employee-search" oninput="filterEmployees()" class="w-full bg-white border border-slate-200 rounded-2xl py-3 pr-12 pl-4 focus:ring-2 focus:ring-brand-500 transition-all font-bold" placeholder="ابحث باسم الموظف أو الكود...">
+                        </div>
+                        <select id="department-filter" onchange="filterEmployees()" class="bg-white border border-slate-200 rounded-2xl py-3 px-6 focus:ring-2 focus:ring-brand-500 transition-all font-bold outline-none">
+                            <option value="All">كل الأقسام</option>
+                        </select>
+                    </div>
+                    <button onclick="openAddEmployeeModal()" class="bg-brand-500 text-white px-8 py-3 rounded-2xl font-black shadow-lg shadow-brand-500/20 hover:bg-brand-600 transition-all flex items-center gap-2">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                        <span>إضافة موظف</span>
+                    </button>
+                </div>
+
+                <div id="employees-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <!-- Dynamic Grid -->
+                </div>
+            </div>
+
+            <!-- EMPLOYEE DETAIL SECTION -->
+            <div id="employee-detail-section" class="app-section p-8 space-y-8 animate-fade-in hidden">
+                <div class="bg-white rounded-[40px] p-10 shadow-sm border border-slate-100">
+                    <div class="flex flex-wrap items-start justify-between gap-6 mb-12">
+                        <div class="flex items-center gap-8">
+                            <div class="w-24 h-24 bg-slate-100 rounded-[32px] flex items-center justify-center text-slate-400 ring-4 ring-slate-50 border border-slate-200">
+                                <i data-lucide="user" class="w-12 h-12"></i>
+                            </div>
+                            <div>
+                                <h2 id="detail-emp-name" class="text-4xl font-black text-slate-800 mb-2">اسم الموظف</h2>
+                                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-slate-500 font-bold">
+                                    <span class="flex items-center gap-2 bg-slate-50 px-3 py-1 rounded-full text-xs">
+                                        <i data-lucide="id-card" class="w-4 h-4 text-brand-500"></i>
+                                        <span id="detail-emp-id">EMP-001</span>
+                                    </span>
+                                    <span class="flex items-center gap-2 bg-brand-50 text-brand-600 px-3 py-1 rounded-full text-xs">
+                                        <i data-lucide="briefcase" class="w-4 h-4"></i>
+                                        <span id="detail-emp-dept">القسم</span>
+                                    </span>
+                                    <span class="flex items-center gap-2">
+                                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                                        <span>تاريخ التعيين:</span>
+                                        <span id="detail-emp-date">2023-01-01</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="switchView('employees')" class="bg-slate-50 text-slate-700 px-6 py-3 rounded-2xl font-bold flex items-center gap-2 border border-slate-200">
+                                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                                <span>عودة</span>
+                            </button>
+                            <button onclick="openEditEmployeeModal()" class="bg-brand-50 text-brand-600 p-3 rounded-2xl font-black border border-brand-100 hover:bg-brand-100 transition-all">
+                                <i data-lucide="edit-3" class="w-6 h-6"></i>
+                            </button>
+                            <button onclick="confirmDeleteEmployee()" class="bg-red-50 text-red-600 p-3 rounded-2xl font-black border border-red-100 hover:bg-red-100 transition-all">
+                                <i data-lucide="trash-2" class="w-6 h-6"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- DOCUMENTS MATRIX FOR EMPLOYEE -->
+                    <div>
+                        <div class="flex items-center justify-between mb-8">
+                            <h3 class="text-2xl font-black text-slate-800">مسوغات التعيين والأرشيف</h3>
+                            <div class="flex items-center gap-2 text-sm font-bold px-4 py-2 bg-slate-50 rounded-xl text-slate-500">
+                                <i data-lucide="info" class="w-4 h-4 text-brand-500"></i>
+                                <span>يحتوي ملف الموظف على <span id="detail-docs-count">0</span> مستندات</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="employee-docs-matrix">
+                            <!-- Dynamic Matrix -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MATRIX SECTION -->
+            <div id="matrix-section" class="app-section p-8 space-y-6 animate-fade-in hidden">
+                <div class="bg-white rounded-[40px] shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="p-8 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                        <h3 class="text-xl font-black text-slate-800">مصفوفة تتبع المستندات الكلية</h3>
+                        <div class="flex items-center gap-6">
+                            <button onclick="exportMatrixToCSV()" class="bg-emerald-50 text-emerald-600 px-4 py-2 rounded-xl text-xs font-black border border-emerald-100 flex items-center gap-2 hover:bg-emerald-100 transition-all">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>تصدير CSV</span>
+                            </button>
+                            <div class="relative w-64">
+                                <i data-lucide="search" class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                                <input type="text" id="matrix-search" oninput="renderMatrix()" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 pr-10 pl-3 text-xs font-bold outline-none focus:ring-2 focus:ring-brand-500" placeholder="بحث في المصفوفة...">
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                                    <span class="text-[10px] font-bold text-slate-500">مكتمل</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                    <span class="text-[10px] font-bold text-slate-500">ناقص</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-right">
+                                    <th class="p-5 font-black text-slate-600 sticky right-0 bg-slate-50 z-10 border-b border-slate-200">الموظف / المستند</th>
+                                    <!-- Dynamic Headers -->
+                                    <tbody id="matrix-body">
+                                        <!-- Dynamic Rows -->
+                                    </tbody>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REPORTS SECTION -->
+            <div id="reports-section" class="app-section p-8 space-y-8 animate-fade-in hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-[40px] p-8 shadow-sm border border-slate-100">
+                        <h3 class="text-xl font-black text-slate-800 mb-6">توزيع الموظفين بالأقسام</h3>
+                        <div id="dept-chart-container" class="space-y-4">
+                            <!-- Dynamic Chart Bars -->
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-[40px] p-8 shadow-sm border border-slate-100">
+                        <h3 class="text-xl font-black text-slate-800 mb-6">ملخص حالة الأرشيف</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-6 bg-emerald-50 rounded-3xl text-center">
+                                <p class="text-emerald-600 font-black text-4xl mb-2" id="report-complete-count">0</p>
+                                <p class="text-emerald-700 text-xs font-bold">ملفات مكتملة</p>
+                            </div>
+                            <div class="p-6 bg-red-50 rounded-3xl text-center">
+                                <p class="text-red-600 font-black text-4xl mb-2" id="report-incomplete-count">0</p>
+                                <p class="text-red-700 text-xs font-bold">ملفات ينقصها مستندات</p>
+                            </div>
+                            <div class="col-span-2 p-6 bg-slate-50 rounded-3xl">
+                                <h4 class="text-sm font-black text-slate-700 mb-4">المستندات الأكثر نقصاً</h4>
+                                <div id="missing-docs-report" class="space-y-3">
+                                    <!-- Dynamic list -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-brand-900 rounded-[40px] p-10 text-white flex flex-wrap items-center justify-between gap-8">
+                    <div class="flex-1 min-w-[300px]">
+                        <h3 class="text-3xl font-black mb-4">تصدير التقرير الشامل</h3>
+                        <p class="text-brand-200 font-bold opacity-80">يمكنك استخراج نسخة مطبوعة أو ملف PDF لجميع بيانات الموظفين وحالة مستنداتهم.</p>
+                    </div>
+                    <button onclick="window.print()" class="bg-white text-brand-900 px-10 py-4 rounded-2xl font-black shadow-xl flex items-center gap-3 hover:scale-105 transition-all">
+                        <i data-lucide="printer" class="w-6 h-6"></i>
+                        <span>طباعة التقرير</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: EDIT EMPLOYEE -->
+    <div id="edit-employee-modal" class="fixed inset-0 z-[60] bg-slate-900/40 opacity-0 pointer-events-none transition-all flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xl rounded-[40px] shadow-2xl p-10 transform scale-95 transition-all">
+            <div class="flex items-center justify-between mb-8">
+                <h3 class="text-2xl font-black text-slate-800">تعديل بيانات الموظف</h3>
+                <button onclick="closeEditEmployeeModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <form id="edit-employee-form" class="space-y-6">
+                <input type="hidden" id="edit-emp-internal-id">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-bold text-slate-700 mb-2 mr-1">الاسم بالكامل</label>
+                        <input type="text" id="edit-emp-name" required class="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-brand-500 transition-all font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 mr-1">كود الموظف</label>
+                        <input type="text" id="edit-emp-id" required class="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-brand-500 transition-all font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 mr-1">القسم</label>
+                        <input type="text" id="edit-emp-dept" required class="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-brand-500 transition-all font-bold" placeholder="أدخل اسم القسم">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 mr-1">المسمى الوظيفي</label>
+                        <input type="text" id="edit-emp-title" required class="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-brand-500 transition-all font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 mr-1">تاريخ التعيين</label>
+                        <input type="date" id="edit-emp-date" required class="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-brand-500 transition-all font-bold">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-brand-500 text-white rounded-2xl py-4 font-black shadow-lg shadow-brand-500/30 hover:bg-brand-600 transition-all">
+                    تحديث البيانات
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD EMPLOYEE -->
+    <div id="add-employee-modal" class="fixed inset-0 z-[60] bg-slate-900/40 opacity-0 pointer-events-none transition-all flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xl rounded-[40px] shadow-2xl p-10 transform scale-95 transition-all">
+            <div class="flex items-center justify-between mb-8">
+                <h3 class="text-2xl font-black text-slate-800">إضافة موظف جديد</h3>
+                <button onclick="closeAddEmployeeModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <form id="add-employee-form" class="space-y-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-bold text-slate-700 mb-2 mr-1">الاسم بالكامل</label>
+                        <input type="text" id="new-emp-name" required class="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-brand-500 transition-all font-bold" placeholder="أدخل اسم الموظف">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 mr-1">كود الموظف</label>
+                        <input type="text" id="new-emp-id" required class="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-brand-500 transition-all font-bold" placeholder="EMP-000">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 mr-1">القسم</label>
+                        <input type="text" id="new-emp-dept" required class="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-brand-500 transition-all font-bold" placeholder="أدخل اسم القسم">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 mr-1">المسمى الوظيفي</label>
+                        <input type="text" id="new-emp-title" required class="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-brand-500 transition-all font-bold" placeholder="مثلاً: محاسب أول">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 mr-1">تاريخ التعيين</label>
+                        <input type="date" id="new-emp-date" required class="w-full bg-slate-50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-brand-500 transition-all font-bold">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-brand-500 text-white rounded-2xl py-4 font-black shadow-lg shadow-brand-500/30 hover:bg-brand-600 transition-all">
+                    حفظ البيانات
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: DOC PREVIEW -->
+    <div id="doc-preview-modal" class="fixed inset-0 z-[70] bg-slate-900/60 opacity-0 pointer-events-none transition-all flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-4xl h-[90vh] rounded-[40px] shadow-2xl p-10 flex flex-col transform scale-95 transition-all">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 id="preview-doc-title" class="text-2xl font-black text-slate-800">عنوان الملف</h3>
+                    <p id="preview-doc-info" class="text-sm font-bold text-slate-400">فئة المستند - التاريخ</p>
+                </div>
+                <button onclick="closeDocPreview()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-8 h-8"></i>
+                </button>
+            </div>
+            <div class="flex-1 bg-slate-50 rounded-3xl border border-slate-200 relative overflow-hidden flex items-center justify-center">
+                <div id="iframe-container" class="w-full h-full"></div>
+            </div>
+            <div class="mt-6 flex justify-end gap-4">
+                <a id="download-link" download class="bg-brand-500 text-white px-8 py-3 rounded-2xl font-black flex items-center gap-2 hover:bg-brand-600 transition-all">
+                    <i data-lucide="download" class="w-5 h-5"></i>
+                    <span>تحميل الملف</span>
+                </a>
+                <button onclick="deleteCurrentDoc()" class="bg-red-50 text-red-600 px-8 py-3 rounded-2xl font-black border border-red-100 hover:bg-red-100 transition-all flex items-center gap-2">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                    <span>حذف</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT LOGIC -->
+    <script>
+        // --- CONSTANTS ---
+        const STORAGE_KEY = 'omar_archive_system_data_v1';
+        const DOCUMENT_CATEGORIES = [
+            'صورة البطاقة الشخصية',
+            'أصل شهادة الميلاد الكمبيوتر',
+            'أصل المؤهل الدراسي',
+            'فيش وجنائي حديث (موجه للشركة)',
+            'الموقف من التجنيد (أصل للذكور)',
+            'كعب العمل (شهادة القيد)',
+            'برنت تأمينات حديث بالرقم التأميني',
+            'عقد العمل الموثق',
+            'كشف طبي (نموذج 111)',
+            'استمارة (1) تأمينات اجتماعية',
+            'عدد (6) صور شخصية (4*6)',
+            'شهادات الخبرة السابقة',
+            'إقرار استلام العمل',
+            'صحيفة الحالة الجنائية',
+            'مستندات أخرى'
+        ];
+        const REQUIRED_CATEGORIES = [
+            'صورة البطاقة الشخصية',
+            'أصل شهادة الميلاد الكمبيوتر',
+            'أصل المؤهل الدراسي',
+            'فيش وجنائي حديث (موجه للشركة)',
+            'الموقف من التجنيد (أصل للذكور)',
+            'عقد العمل الموثق'
+        ];
+
+        // --- STATE ---
+        let employees = [];
+        let selectedEmployee = null;
+        let selectedDoc = null;
+        let currentUser = null;
+
+        // --- CORE FUNCTIONS ---
+        function initApp() {
+            // Load from localStorage
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                employees = JSON.parse(savedData);
+            } else {
+                // Initial Sample Data (Optional)
+                employees = [
+                    {
+                        id: '1',
+                        name: 'يوسف خالد محمد',
+                        empId: 'EMP-001',
+                        department: 'التكنولوجيا والمعلومات',
+                        jobTitle: 'مهندس برمجيات أول',
+                        hireDate: '2022-03-15',
+                        documents: []
+                    },
+                    {
+                        id: '2',
+                        name: 'سارة أحمد علي',
+                        empId: 'EMP-002',
+                        department: 'الموارد البشرية',
+                        jobTitle: 'أخصائي توظيف',
+                        hireDate: '2023-01-10',
+                        documents: []
+                    }
+                ];
+                saveData();
+            }
+
+            // Sync Filter
+            updateDeptFilter();
+
+            // Icons init
+            lucide.createIcons();
+
+            // Open Dashboard
+            switchView('dashboard');
+        }
+
+        function getUniqueDepts() {
+            const depts = new Set(employees.map(e => e.department).filter(d => d));
+            return Array.from(depts);
+        }
+
+        function updateDeptFilter() {
+            const deptFilter = document.getElementById('department-filter');
+            const currentVal = deptFilter.value;
+            deptFilter.innerHTML = '<option value="All">كل الأقسام</option>';
+            
+            getUniqueDepts().forEach(dept => {
+                const opt = document.createElement('option');
+                opt.value = dept;
+                opt.textContent = dept;
+                deptFilter.appendChild(opt);
+            });
+            
+            if (getUniqueDepts().includes(currentVal)) {
+                deptFilter.value = currentVal;
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
+        }
+
+        // --- NAVIGATION ---
+        function switchView(viewId) {
+            document.querySelectorAll('.app-section').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active', 'bg-brand-500', 'text-white', 'shadow-lg'));
+            
+            const titles = {
+                'dashboard': 'لوحة التحكم',
+                'employees': 'إدارة الموظفين',
+                'matrix': 'مصفوفة البيانات الشاملة',
+                'reports': 'التقارير والإحصائيات',
+                'detail': 'تفاصيل الموظف'
+            };
+
+            const sectionMap = {
+                'dashboard': 'dashboard-section',
+                'employees': 'employees-section',
+                'matrix': 'matrix-section',
+                'reports': 'reports-section',
+                'detail': 'employee-detail-section'
+            };
+
+            document.getElementById(sectionMap[viewId]).classList.remove('hidden');
+            document.getElementById('current-view-title').textContent = titles[viewId];
+            
+            if (viewId !== 'detail') {
+                const navBtn = document.getElementById(`nav-${viewId}`);
+                if (navBtn) {
+                    navBtn.classList.add('active', 'bg-brand-500', 'text-white', 'shadow-lg', 'shadow-brand-500/20');
+                }
+            }
+
+            // Trigger re-renders
+            if (viewId === 'dashboard') renderDashboard();
+            if (viewId === 'employees') {
+                updateDeptFilter();
+                renderEmployees();
+            }
+            if (viewId === 'matrix') renderMatrix();
+            if (viewId === 'reports') renderReports();
+
+            lucide.createIcons();
+        }
+
+
+
+        // --- DASHBOARD ---
+        function renderDashboard() {
+            const total = employees.length;
+            const docsTotal = employees.reduce((acc, emp) => acc + (emp.documents?.length || 0), 0);
+            const incompleteTotal = employees.filter(emp => {
+                const docCats = emp.documents?.map(d => d.category) || [];
+                return !REQUIRED_CATEGORIES.every(cat => docCats.includes(cat));
+            }).length;
+
+            document.getElementById('stat-total-employees').textContent = total;
+            document.getElementById('stat-total-docs').textContent = docsTotal;
+            document.getElementById('stat-incomplete-files').textContent = incompleteTotal;
+            document.getElementById('stat-departments-count').textContent = getUniqueDepts().length;
+
+            // Recent Docs
+            const recentContainer = document.getElementById('recent-docs-list');
+            recentContainer.innerHTML = '';
+            
+            const allDocs = employees.flatMap(emp => 
+                (emp.documents || []).map(d => ({ ...d, empName: emp.name, empId: emp.id }))
+            ).sort((a, b) => b.id - a.id).slice(0, 5);
+
+            if (allDocs.length === 0) {
+                recentContainer.innerHTML = '<p class="text-slate-400 font-bold text-center py-6">لا يوجد ملفات مرفوعة حالياً</p>';
+            } else {
+                allDocs.forEach(doc => {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-brand-200 transition-all';
+                    div.innerHTML = `
+                        <div class="flex items-center gap-4">
+                            <div class="p-3 bg-white rounded-xl text-brand-500 shadow-sm">
+                                <i data-lucide="file-text" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="font-black text-slate-800 text-sm">${doc.title}</p>
+                                <p class="text-[10px] font-bold text-slate-500">${doc.empName} — ${doc.category}</p>
+                            </div>
+                        </div>
+                        <button onclick="gotoEmployee('${doc.empId}')" class="p-2 text-slate-400 hover:text-brand-500">
+                             <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                    `;
+                    recentContainer.appendChild(div);
+                });
+            }
+            lucide.createIcons();
+        }
+
+        // --- EMPLOYEES ---
+        function renderEmployees() {
+            const container = document.getElementById('employees-grid');
+            const search = document.getElementById('employee-search').value.toLowerCase();
+            const dept = document.getElementById('department-filter').value;
+
+            const filtered = employees.filter(emp => {
+                const matchesSearch = emp.name.toLowerCase().includes(search) || emp.empId.includes(search);
+                const matchesDept = dept === 'All' || emp.department === dept;
+                return matchesSearch && matchesDept;
+            });
+
+            container.innerHTML = '';
+            filtered.forEach(emp => {
+                const docsCount = emp.documents?.length || 0;
+                const isComplete = REQUIRED_CATEGORIES.every(cat => emp.documents?.map(d => d.category).includes(cat));
+
+                const div = document.createElement('div');
+                div.className = 'bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all cursor-pointer animate-fade-in';
+                div.onclick = () => gotoEmployee(emp.id);
+                div.innerHTML = `
+                    <div class="flex items-start justify-between mb-6">
+                        <div class="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400">
+                            <i data-lucide="user" class="w-7 h-7"></i>
+                        </div>
+                        <div class="px-3 py-1 rounded-full text-[10px] font-black ${isComplete ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}">
+                            ${isComplete ? 'مكتمل' : 'ناقص'}
+                        </div>
+                    </div>
+                    <h4 class="font-black text-slate-800 text-lg mb-1">${emp.name}</h4>
+                    <p class="text-xs font-bold text-slate-400 mb-4">${emp.jobTitle} — ${emp.department}</p>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-50">
+                        <span class="text-[10px] font-black text-slate-400 flex items-center gap-1">
+                            <i data-lucide="id-card" class="w-3 h-3"></i>
+                            ${emp.empId}
+                        </span>
+                        <div class="flex items-center gap-1 text-xs font-black text-brand-500 bg-brand-50 px-3 py-1 rounded-full">
+                            <i data-lucide="file-text" class="w-3 h-3"></i>
+                            <span>${docsCount} ملفات</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function filterEmployees() {
+            renderEmployees();
+        }
+
+        function gotoEmployee(id) {
+            selectedEmployee = employees.find(e => e.id == id);
+            if (!selectedEmployee) return;
+
+            document.getElementById('detail-emp-name').textContent = selectedEmployee.name;
+            document.getElementById('detail-emp-id').textContent = selectedEmployee.empId;
+            document.getElementById('detail-emp-dept').textContent = selectedEmployee.department;
+            document.getElementById('detail-emp-date').textContent = selectedEmployee.hireDate;
+            document.getElementById('detail-docs-count').textContent = selectedEmployee.documents?.length || 0;
+
+            renderEmployeeDocs();
+            switchView('detail');
+        }
+
+        function renderEmployeeDocs() {
+            const container = document.getElementById('employee-docs-matrix');
+            container.innerHTML = '';
+
+            DOCUMENT_CATEGORIES.forEach(cat => {
+                const catDocs = (selectedEmployee.documents || []).filter(d => d.category === cat);
+                const isRequired = REQUIRED_CATEGORIES.includes(cat);
+
+                const card = document.createElement('div');
+                card.className = `p-6 rounded-[32px] border-2 transition-all flex flex-col h-full ${catDocs.length > 0 ? 'bg-white border-brand-100 shadow-sm' : 'bg-slate-50 border-slate-100 border-dashed'}`;
+                
+                let docsListHtml = '';
+                if (catDocs.length > 0) {
+                    docsListHtml = `
+                        <div class="space-y-2 mb-4 flex-1">
+                            ${catDocs.map(doc => `
+                                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-2xl group hover:bg-brand-50 transition-all border border-transparent hover:border-brand-100">
+                                    <div class="flex items-center gap-3 overflow-hidden">
+                                        <i data-lucide="file-text" class="w-4 h-4 text-brand-500 shrink-0"></i>
+                                        <span class="text-xs font-bold text-slate-700 truncate">${doc.title}</span>
+                                    </div>
+                                    <button onclick="previewDocument('${doc.id}')" class="p-1.5 text-slate-400 hover:text-brand-600 hover:bg-white rounded-lg transition-all">
+                                        <i data-lucide="eye" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    docsListHtml = `
+                        <div class="flex-1 flex flex-col items-center justify-center py-6 opacity-30">
+                            <i data-lucide="file-minus" class="w-8 h-8 mb-2"></i>
+                            <p class="text-[10px] font-bold">لا يوجد ملفات</p>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h4 class="text-xs font-black text-slate-800">${cat}</h4>
+                            ${isRequired ? '<span class="text-[8px] font-black text-red-500 bg-red-50 px-1.5 py-0.5 rounded-full inline-block mt-1">إلزامي</span>' : ''}
+                        </div>
+                        <label class="shrink-0 cursor-pointer p-2 bg-brand-500 text-white rounded-xl shadow-lg shadow-brand-500/20 hover:bg-brand-600 hover:scale-110 transition-all active:scale-95">
+                            <input type="file" class="hidden" multiple onchange="uploadDoc(event, '${cat}')">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                        </label>
+                    </div>
+                    ${docsListHtml}
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        async function uploadDoc(e, cat) {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            for (const file of files) {
+                await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onload = function() {
+                        const newDoc = {
+                            id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
+                            category: cat,
+                            title: file.name,
+                            fileName: file.name,
+                            uploadDate: new Date().toISOString().split('T')[0],
+                            data: reader.result
+                        };
+
+                        if (!selectedEmployee.documents) selectedEmployee.documents = [];
+                        selectedEmployee.documents.push(newDoc);
+                        resolve();
+                    };
+                });
+            }
+            
+            saveData();
+            renderEmployeeDocs();
+            renderDashboard(); 
+            alert('تم رفع الملفات بنجاح');
+        }
+
+        function previewDocument(docId) {
+            selectedDoc = selectedEmployee.documents.find(d => d.id === docId);
+            if (!selectedDoc) return;
+
+            document.getElementById('preview-doc-title').textContent = selectedDoc.title;
+            document.getElementById('preview-doc-info').textContent = `${selectedDoc.category} — ${selectedDoc.uploadDate}`;
+            
+            const container = document.getElementById('iframe-container');
+            container.innerHTML = '';
+
+            const dl = document.getElementById('download-link');
+            dl.href = selectedDoc.data;
+            dl.download = selectedDoc.fileName;
+
+            if (selectedDoc.data.includes('image')) {
+                container.innerHTML = `<img src="${selectedDoc.data}" class="max-w-full max-h-full object-contain">`;
+            } else if (selectedDoc.data.includes('pdf')) {
+                container.innerHTML = `<iframe src="${selectedDoc.data}" class="w-full h-full" frameborder="0"></iframe>`;
+            } else {
+                container.innerHTML = `<div class="text-center p-10"><i data-lucide="file" class="w-16 h-16 text-slate-300 mx-auto mb-4"></i><p class="font-bold text-slate-500">هذا النوع من الملفات يمكن تحميله فقط</p></div>`;
+                lucide.createIcons();
+            }
+
+            const modal = document.getElementById('doc-preview-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.children[0].classList.remove('scale-95');
+        }
+
+        function closeDocPreview() {
+            const modal = document.getElementById('doc-preview-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.children[0].classList.add('scale-95');
+        }
+
+        function deleteCurrentDoc() {
+            if (!confirm('هل أنت متأكد من حذف هذا المستند؟')) return;
+            selectedEmployee.documents = selectedEmployee.documents.filter(d => d.id !== selectedDoc.id);
+            saveData();
+            closeDocPreview();
+            renderEmployeeDocs();
+            renderDashboard();
+        }
+
+        // --- MATRIX ---
+        function exportMatrixToCSV() {
+            let csv = '\uFEFF'; // BOM for Excel Arabic support
+            
+            // Headers
+            const headers = ['اسم الموظف', 'الكود', ...DOCUMENT_CATEGORIES];
+            csv += headers.join(',') + '\n';
+            
+            // Rows
+            employees.forEach(emp => {
+                const row = [
+                    `"${emp.name}"`,
+                    `"${emp.empId}"`,
+                    ...DOCUMENT_CATEGORIES.map(cat => {
+                        return emp.documents?.some(d => d.category === cat) ? 'موجود' : 'غير موجود';
+                    })
+                ];
+                csv += row.join(',') + '\n';
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `OMAR_Archive_Matrix_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function renderMatrix() {
+            const thead = document.querySelector('#matrix-section thead tr');
+            const tbody = document.getElementById('matrix-body');
+            const search = document.getElementById('matrix-search')?.value.toLowerCase() || '';
+            
+            // Clear headers except first
+            while (thead.children.length > 1) thead.removeChild(thead.lastChild);
+            tbody.innerHTML = '';
+
+            // Short titles for matrix headers
+            DOCUMENT_CATEGORIES.forEach(cat => {
+                const th = document.createElement('th');
+                th.className = 'p-5 text-xs font-black text-slate-400 border-b border-slate-200 min-w-[120px]';
+                th.textContent = cat.replace('أصل ', '').replace('صورة ', '').split(' ')[0];
+                thead.appendChild(th);
+            });
+
+            const filtered = employees.filter(emp => 
+                emp.name.toLowerCase().includes(search) || emp.empId.toLowerCase().includes(search)
+            );
+
+            filtered.forEach(emp => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-slate-100 hover:bg-slate-50 transition-all';
+                
+                const nameTd = document.createElement('td');
+                nameTd.className = 'p-5 sticky right-0 bg-white group-hover:bg-slate-50 z-10';
+                nameTd.innerHTML = `
+                    <p class="font-black text-slate-800 text-sm whitespace-nowrap">${emp.name}</p>
+                    <p class="text-[9px] font-bold text-slate-400">${emp.empId}</p>
+                `;
+                tr.appendChild(nameTd);
+
+                DOCUMENT_CATEGORIES.forEach(cat => {
+                    const hasDoc = emp.documents?.some(d => d.category === cat);
+                    const td = document.createElement('td');
+                    td.className = 'p-5 text-center';
+                    td.innerHTML = hasDoc 
+                        ? `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 mx-auto"></i>`
+                        : `<i data-lucide="x-circle" class="w-5 h-5 text-red-300 mx-auto"></i>`;
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        // --- REPORTS ---
+        function renderReports() {
+            const completeCount = employees.filter(emp => 
+                REQUIRED_CATEGORIES.every(cat => emp.documents?.some(d => d.category === cat))
+            ).length;
+            const incompleteCount = employees.length - completeCount;
+
+            document.getElementById('report-complete-count').textContent = completeCount;
+            document.getElementById('report-incomplete-count').textContent = incompleteCount;
+
+            // Dept Chart
+            const deptContainer = document.getElementById('dept-chart-container');
+            deptContainer.innerHTML = '';
+            
+            const depts = getUniqueDepts();
+            depts.forEach(dept => {
+                const count = employees.filter(e => e.department === dept).length;
+                const percentage = employees.length > 0 ? (count / employees.length) * 100 : 0;
+                
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                        <span>${dept}</span>
+                        <span>${count} موظف</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div class="bg-brand-500 h-full transition-all duration-1000" style="width: ${percentage}%"></div>
+                    </div>
+                `;
+                deptContainer.appendChild(div);
+            });
+
+            // Missing Docs Report
+            const missingReport = document.getElementById('missing-docs-report');
+            missingReport.innerHTML = '';
+            
+            const stats = {};
+            REQUIRED_CATEGORIES.forEach(cat => stats[cat] = 0);
+            
+            employees.forEach(emp => {
+                REQUIRED_CATEGORIES.forEach(cat => {
+                    if (!emp.documents?.some(d => d.category === cat)) {
+                        stats[cat]++;
+                    }
+                });
+            });
+
+            Object.entries(stats).sort((a, b) => b[1] - a[1]).forEach(([cat, count]) => {
+                if (count > 0) {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center justify-between p-3 bg-white rounded-xl border border-slate-100';
+                    div.innerHTML = `
+                        <span class="text-xs font-bold text-slate-700">${cat}</span>
+                        <span class="text-xs font-black text-red-500">${count} مفقود</span>
+                    `;
+                    missingReport.appendChild(div);
+                }
+            });
+        }
+
+        // --- MODALS ---
+        function openAddEmployeeModal() {
+            const modal = document.getElementById('add-employee-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.children[0].classList.remove('scale-95');
+        }
+
+        function closeAddEmployeeModal() {
+            const modal = document.getElementById('add-employee-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.children[0].classList.add('scale-95');
+            document.getElementById('add-employee-form').reset();
+        }
+
+        document.getElementById('add-employee-form').onsubmit = function(e) {
+            e.preventDefault();
+            const newEmp = {
+                id: Date.now().toString(),
+                name: document.getElementById('new-emp-name').value,
+                empId: document.getElementById('new-emp-id').value,
+                department: document.getElementById('new-emp-dept').value,
+                jobTitle: document.getElementById('new-emp-title').value,
+                hireDate: document.getElementById('new-emp-date').value,
+                documents: []
+            };
+
+            employees.push(newEmp);
+            saveData();
+            closeAddEmployeeModal();
+            renderDashboard();
+            renderEmployees();
+            alert('تم تسجيل الموظف بنجاح');
+        };
+
+        function confirmDeleteEmployee() {
+            if (!selectedEmployee) return;
+            if (confirm(`هل أنت متأكد من حذف الموظف "${selectedEmployee.name}" بكافة مستنداته؟`)) {
+                employees = employees.filter(e => e.id !== selectedEmployee.id);
+                saveData();
+                switchView('employees');
+                renderDashboard();
+            }
+        }
+
+        function openEditEmployeeModal() {
+            if (!selectedEmployee) return;
+            const modal = document.getElementById('edit-employee-modal');
+            
+            document.getElementById('edit-emp-internal-id').value = selectedEmployee.id;
+            document.getElementById('edit-emp-name').value = selectedEmployee.name;
+            document.getElementById('edit-emp-id').value = selectedEmployee.empId;
+            document.getElementById('edit-emp-dept').value = selectedEmployee.department;
+            document.getElementById('edit-emp-title').value = selectedEmployee.jobTitle;
+            document.getElementById('edit-emp-date').value = selectedEmployee.hireDate;
+
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.children[0].classList.remove('scale-95');
+        }
+
+        function closeEditEmployeeModal() {
+            const modal = document.getElementById('edit-employee-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.children[0].classList.add('scale-95');
+        }
+
+        document.getElementById('edit-employee-form').onsubmit = function(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-emp-internal-id').value;
+            const emp = employees.find(e => e.id == id);
+            
+            if (emp) {
+                emp.name = document.getElementById('edit-emp-name').value;
+                emp.empId = document.getElementById('edit-emp-id').value;
+                emp.department = document.getElementById('edit-emp-dept').value;
+                emp.jobTitle = document.getElementById('edit-emp-title').value;
+                emp.hireDate = document.getElementById('edit-emp-date').value;
+                
+                saveData();
+                closeEditEmployeeModal();
+                gotoEmployee(id); // Refresh detail view
+                alert('تم تحديث بيانات الموظف بنجاح');
+            }
+        };
+
+        // --- INITIALIZE ---
+        window.onload = initApp;
+
+    </script>
+</body>
+</html>
